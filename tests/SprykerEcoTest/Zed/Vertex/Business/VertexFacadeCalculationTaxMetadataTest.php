@@ -18,6 +18,7 @@ use Generated\Shared\Transfer\VertexSuppliesTransfer;
 use SprykerEco\Client\Vertex\Api\V2\Builder\VertexSuppliesApiRequestBuilder;
 use SprykerEco\Client\Vertex\VertexClient;
 use SprykerEco\Client\Vertex\VertexFactory;
+use SprykerEco\Zed\Vertex\Business\Mapper\VertexMapper;
 use SprykerEco\Zed\Vertex\Communication\Plugin\Quote\CalculableObjectCustomerWithVertexCodeExpanderPlugin;
 use SprykerEco\Zed\Vertex\Communication\Plugin\Quote\CalculableObjectExpensesWithVertexCodeExpanderPlugin;
 use SprykerEco\Zed\Vertex\Communication\Plugin\Quote\CalculableObjectItemWithVertexSpecificFieldsExpanderPlugin;
@@ -37,8 +38,6 @@ use SprykerEcoTest\Zed\Vertex\VertexBusinessTester;
  */
 class VertexFacadeCalculationTaxMetadataTest extends Unit
 {
-    protected const string SHIPMENT_EXPENSE_TYPE = 'SHIPMENT_EXPENSE_TYPE';
-
     protected const string CUSTOMER_REFERENCE = 'test-customer-reference';
 
     protected VertexBusinessTester $tester;
@@ -101,7 +100,7 @@ class VertexFacadeCalculationTaxMetadataTest extends Unit
         $vertexRequestBody = $this->buildVertexRequestBody();
 
         foreach ($calculableObjectTransfer->getExpenses() as $expenseHash => $expenseTransfer) {
-            if ($expenseTransfer->getType() !== static::SHIPMENT_EXPENSE_TYPE) {
+            if ($expenseTransfer->getType() !== VertexMapper::SHIPMENT_EXPENSE_TYPE) {
                 continue;
             }
 
