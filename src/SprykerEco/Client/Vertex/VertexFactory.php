@@ -356,6 +356,7 @@ class VertexFactory extends AbstractFactory
             $this->createVertexLineItemPriceBuilder(),
             $this->createVertexLineItemDiscountBuilder(),
             $this->createVertexLineItemCustomerBuilder(),
+            $this->createVertexLineItemMetadataBuilder(),
         ]);
     }
 
