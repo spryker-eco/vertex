@@ -123,6 +123,7 @@
         <property name="shippingAddress" type="VertexAddress"/>
         <property name="billingAddress" type="VertexAddress"/>
         <property name="method" type="ShipmentMethod"/>
+        <property name="taxMetadata" type="array" associative="true" singular="taxMetadataEntry"/>
     </transfer>
 
     <transfer name="VertexCalculationRequest" strict="true">

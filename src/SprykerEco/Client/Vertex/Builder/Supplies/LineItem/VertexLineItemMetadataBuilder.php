@@ -18,12 +18,7 @@ class VertexLineItemMetadataBuilder implements VertexLineItemBuilderInterface
 {
     public function build(VertexItemTransfer|VertexShipmentTransfer $itemTransfer, VertexLineItemTransfer $vertexLineItemTransfer): VertexLineItemTransfer
     {
-        if (!$itemTransfer instanceof VertexItemTransfer) {
-            return $vertexLineItemTransfer;
-        }
-
-        $taxMetadata = $itemTransfer->getTaxMetadata();
-        $taxMetadata = $this->filterArrayEmptyValues($taxMetadata);
+        $taxMetadata = $this->filterArrayEmptyValues($itemTransfer->getTaxMetadata());
 
         return $vertexLineItemTransfer->setTaxMetadata($taxMetadata);
     }
@@ -46,7 +41,15 @@ class VertexLineItemMetadataBuilder implements VertexLineItemBuilderInterface
                 continue;
             }
 
-            $metadataArray[$key] = $this->filterArrayEmptyValues($value);
+            $filteredValue = $this->filterArrayEmptyValues($value);
+
+            if (!$filteredValue) {
+                unset($metadataArray[$key]);
+
+                continue;
+            }
+
+            $metadataArray[$key] = $filteredValue;
         }
 
         return $metadataArray;

@@ -13,6 +13,10 @@ use Codeception\Stub;
 use Codeception\Test\Unit;
 use Generated\Shared\Transfer\CalculableObjectTransfer;
 use Generated\Shared\Transfer\ConfigurationScopeTransfer;
+use Generated\Shared\Transfer\ExpenseTransfer;
+use Generated\Shared\Transfer\ItemTaxMetadataTransfer;
+use Generated\Shared\Transfer\ItemTransfer;
+use Generated\Shared\Transfer\OrderTransfer;
 use Generated\Shared\Transfer\QuoteTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
 use Generated\Shared\Transfer\VertexSaleTransfer;
@@ -37,6 +41,8 @@ use SprykerEco\Zed\Vertex\VertexConfig;
 class VertexMapperTest extends Unit
 {
     protected const string STORE_NAME = 'DE';
+
+    protected const string PRODUCT_CLASS_CODE = 'test-product-class';
 
     public function testSetTaxSaleCountryCodePassesStoreScopeToVertexConfigWhenCurrentStoreIsDefined(): void
     {
@@ -73,6 +79,85 @@ class VertexMapperTest extends Unit
             $this->createCalculableObjectTransfer(),
             new VertexSaleTransfer(),
             new QuoteTransfer(),
+        );
+    }
+
+    public function testMapOrderTransferToVertexSaleTransferMapsItemTaxMetadataToVertexItem(): void
+    {
+        // Arrange
+        $itemTaxMetadataTransfer = (new ItemTaxMetadataTransfer())
+            ->setProduct(['productClass' => static::PRODUCT_CLASS_CODE])
+            ->setFlexibleFields(['flexibleCodeFields' => [['fieldId' => 1, 'value' => 'test-flexible-code']]]);
+        $orderTransfer = $this->createOrderTransfer()
+            ->addItem((new ItemTransfer())->setSku('test-sku')->setQuantity(1)->setTaxMetadata($itemTaxMetadataTransfer));
+
+        // Act
+        $vertexSaleTransfer = $this->createVertexMapperForOrderMapping()
+            ->mapOrderTransferToVertexSaleTransfer($orderTransfer, new VertexSaleTransfer());
+
+        // Assert
+        $this->assertSame(
+            [
+                'product' => ['productClass' => static::PRODUCT_CLASS_CODE],
+                'flexibleFields' => ['flexibleCodeFields' => [['fieldId' => 1, 'value' => 'test-flexible-code']]],
+            ],
+            $vertexSaleTransfer->getItems()->offsetGet(0)->getTaxMetadata(),
+        );
+    }
+
+    public function testMapOrderTransferToVertexSaleTransferMapsShipmentExpenseTaxMetadataToVertexShipment(): void
+    {
+        // Arrange
+        $itemTaxMetadataTransfer = (new ItemTaxMetadataTransfer())->setProduct(['productClass' => static::PRODUCT_CLASS_CODE]);
+        $orderTransfer = $this->createOrderTransfer()
+            ->addExpense((new ExpenseTransfer())->setType(VertexMapper::SHIPMENT_EXPENSE_TYPE)->setTaxMetadata($itemTaxMetadataTransfer));
+
+        // Act
+        $vertexSaleTransfer = $this->createVertexMapperForOrderMapping()
+            ->mapOrderTransferToVertexSaleTransfer($orderTransfer, new VertexSaleTransfer());
+
+        // Assert
+        $this->assertSame(
+            ['productClass' => static::PRODUCT_CLASS_CODE],
+            $vertexSaleTransfer->getShipments()->offsetGet(0)->getTaxMetadata()['product'],
+        );
+    }
+
+    public function testMapOrderTransferToVertexSaleTransferSetsEmptyTaxMetadataWhenItemAndExpenseHaveNone(): void
+    {
+        // Arrange
+        $orderTransfer = $this->createOrderTransfer()
+            ->addItem((new ItemTransfer())->setSku('test-sku')->setQuantity(1))
+            ->addExpense((new ExpenseTransfer())->setType(VertexMapper::SHIPMENT_EXPENSE_TYPE));
+
+        // Act
+        $vertexSaleTransfer = $this->createVertexMapperForOrderMapping()
+            ->mapOrderTransferToVertexSaleTransfer($orderTransfer, new VertexSaleTransfer());
+
+        // Assert
+        $this->assertSame([], $vertexSaleTransfer->getItems()->offsetGet(0)->getTaxMetadata());
+        $this->assertSame([], $vertexSaleTransfer->getShipments()->offsetGet(0)->getTaxMetadata());
+    }
+
+    protected function createOrderTransfer(): OrderTransfer
+    {
+        return (new OrderTransfer())
+            ->setOrderReference('test-order-reference')
+            ->setStore(static::STORE_NAME)
+            ->setPriceMode('NET_MODE');
+    }
+
+    protected function createVertexMapperForOrderMapping(): VertexMapper
+    {
+        $storeFacadeMock = $this->getMockBuilder(StoreFacadeInterface::class)->getMock();
+        $storeFacadeMock->method('isCurrentStoreDefined')->willReturn(false);
+        $storeFacadeMock->method('getStoreByName')->willReturn((new StoreTransfer())->setName(static::STORE_NAME)->setCountries(['DE']));
+
+        return new VertexMapper(
+            $this->getMockBuilder(AddressMapperInterface::class)->getMock(),
+            $this->getMockBuilder(ItemExpensePriceRetrieverInterface::class)->getMock(),
+            $storeFacadeMock,
+            Stub::make(VertexConfig::class, ['getSellerCountryCode' => '', 'getCustomerCountryCode' => '']),
         );
     }
 

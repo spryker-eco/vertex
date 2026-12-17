@@ -152,9 +152,7 @@ class VertexMapper implements VertexMapperInterface
             $vertexItemTransfer->setSellerAddress($sellerAddress);
         }
 
-        if (!$itemTransfer->getTaxMetadata()) {
-            $vertexItemTransfer->setTaxMetadata([]);
-        }
+        $vertexItemTransfer->setTaxMetadata($itemTransfer->getTaxMetadata()?->toArray(true, true) ?? []);
 
         if ($itemTransfer->getMerchantStockAddresses()->count()) {
             foreach ($itemTransfer->getMerchantStockAddresses() as $merchantStockAddress) {
@@ -217,6 +215,7 @@ class VertexMapper implements VertexMapperInterface
         }
         $discountAmount = $expenseTransfer->getSumDiscountAmountAggregation() ?? $expenseTransfer->getSumPrice();
         $vertexShipmentTransfer->setDiscountAmount($discountAmount);
+        $vertexShipmentTransfer->setTaxMetadata($expenseTransfer->getTaxMetadata()?->toArray(true, true) ?? []);
 
         return $vertexShipmentTransfer;
     }

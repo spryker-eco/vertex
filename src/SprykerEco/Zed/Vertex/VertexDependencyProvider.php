@@ -132,6 +132,8 @@ class VertexDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\SprykerEco\Zed\Vertex\Dependency\Plugin\CalculableObjectVertexExpanderPluginInterface|\Spryker\Zed\TaxAppExtension\Dependency\Plugin\CalculableObjectTaxAppExpanderPluginInterface>
      */
     protected function getCalculableObjectVertexExpanderPlugins(): array
@@ -140,6 +142,8 @@ class VertexDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\SprykerEco\Zed\Vertex\Dependency\Plugin\OrderVertexExpanderPluginInterface|\Spryker\Zed\TaxAppExtension\Dependency\Plugin\OrderTaxAppExpanderPluginInterface>
      */
     protected function getOrderVertexExpanderPlugins(): array
@@ -152,6 +156,8 @@ class VertexDependencyProvider extends AbstractBundleDependencyProvider
      * Please see the descriptions of those plugins in {@link \Spryker\Zed\Calculation\CalculationDependencyProvider::getQuoteCalculatorPluginStack}.
      * This plugin stack should include all plugins present between extracted tax calculation plugins. They will be executed instead of VertexCalculationPlugin.
      *
+     * @api
+     *
      * @return array<\Spryker\Zed\CalculationExtension\Dependency\Plugin\CalculationPluginInterface>
      */
     protected function getFallbackQuoteCalculationPlugins(): array
@@ -163,6 +169,8 @@ class VertexDependencyProvider extends AbstractBundleDependencyProvider
      * This calculation stack is executed as a fallback during order recalculation when tax app is not configured or is disabled.
      * Please see the descriptions of those plugins in {@link \Spryker\Zed\Calculation\CalculationDependencyProvider::getOrderCalculatorPluginStack}.
      * This plugin stack should include all plugins present between extracted tax calculation plugins. They will be executed instead of VertexCalculationPlugin.
+     *
+     * @api
      *
      * @return array<\Spryker\Zed\CalculationExtension\Dependency\Plugin\CalculationPluginInterface>
      */
