@@ -226,4 +226,67 @@ class SuppliesRequestBuilderTest extends Unit
         // Assert
         $this->assertEquals('DE', $suppliesTransfer->getLineItems()[0]->getCustomer()->getDestination()->getCountry());
     }
+
+    /**
+     * @return void
+     */
+    public function testQuotationBuilderRemovesSaleTaxMetadataKeysThatAreEmptyAfterFiltering(): void
+    {
+        // Arrange
+        $vertexCalculationRequestTransfer = $this->tester->haveVertexCalculationRequestTransfer();
+        $vertexCalculationRequestTransfer->getSale()->setTaxMetadata([
+            'customer' => ['customerCode' => ['classCode' => '']],
+            'seller' => ['company' => 'testCompany'],
+        ]);
+        $suppliesRequestBuilder = $this->tester->getFactory()->createSuppliesQuotationRequestBuilder();
+
+        // Act
+        $suppliesTransfer = $suppliesRequestBuilder->build($vertexCalculationRequestTransfer, (new VertexSuppliesTransfer()));
+
+        // Assert
+        $this->assertSame(['seller' => ['company' => 'testCompany']], $suppliesTransfer->getTaxMetadata());
+    }
+
+    /**
+     * @return void
+     */
+    public function testQuotationBuilderRemovesItemTaxMetadataKeysThatAreEmptyAfterFiltering(): void
+    {
+        // Arrange
+        $vertexCalculationRequestTransfer = $this->tester->haveVertexCalculationRequestTransfer();
+        $vertexCalculationRequestTransfer->getSale()->getItems()[0]->setTaxMetadata([
+            'product' => ['productClass' => ''],
+            'flexibleFields' => ['flexibleCodeFields' => [['fieldId' => 1, 'value' => 'testValue']]],
+        ]);
+        $suppliesRequestBuilder = $this->tester->getFactory()->createSuppliesQuotationRequestBuilder();
+
+        // Act
+        $suppliesTransfer = $suppliesRequestBuilder->build($vertexCalculationRequestTransfer, (new VertexSuppliesTransfer()));
+
+        // Assert
+        $this->assertSame(
+            ['flexibleFields' => ['flexibleCodeFields' => [['fieldId' => 1, 'value' => 'testValue']]]],
+            $suppliesTransfer->getLineItems()[0]->getTaxMetadata(),
+        );
+    }
+
+    /**
+     * @return void
+     */
+    public function testQuotationBuilderRemovesShipmentTaxMetadataKeysThatAreEmptyAfterFiltering(): void
+    {
+        // Arrange
+        $vertexCalculationRequestTransfer = $this->tester->haveVertexCalculationRequestTransfer();
+        $vertexCalculationRequestTransfer->getSale()->getShipments()[0]->setTaxMetadata([
+            'product' => ['productClass' => ''],
+        ]);
+        $suppliesRequestBuilder = $this->tester->getFactory()->createSuppliesQuotationRequestBuilder();
+
+        // Act
+        $suppliesTransfer = $suppliesRequestBuilder->build($vertexCalculationRequestTransfer, (new VertexSuppliesTransfer()));
+
+        // Assert
+        $shipmentLineItem = $suppliesTransfer->getLineItems()[$suppliesTransfer->getLineItems()->count() - 1];
+        $this->assertSame([], $shipmentLineItem->getTaxMetadata());
+    }
 }

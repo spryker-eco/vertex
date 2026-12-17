@@ -41,7 +41,15 @@ class VertexLineItemMetadataBuilder implements VertexLineItemBuilderInterface
                 continue;
             }
 
-            $metadataArray[$key] = $this->filterArrayEmptyValues($value);
+            $filteredValue = $this->filterArrayEmptyValues($value);
+
+            if (!$filteredValue) {
+                unset($metadataArray[$key]);
+
+                continue;
+            }
+
+            $metadataArray[$key] = $filteredValue;
         }
 
         return $metadataArray;
